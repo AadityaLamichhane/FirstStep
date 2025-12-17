@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { supabase } from '../lib/supabase';
+import { getMeetings } from '../lib/api';
 import { Calendar, Clock, User, ChevronRight } from 'lucide-react';
 import { MeetingDetails } from './MeetingDetails';
 
@@ -31,22 +31,9 @@ export function MeetingList({ clubId }: MeetingListProps) {
   const loadMeetings = async () => {
     setLoading(true);
     try {
-      const { data } = await supabase
-        .from('meetings')
-        .select(`
-          id,
-          meeting_number,
-          theme,
-          meeting_date,
-          start_time,
-          status,
-          tmod:tmod_id (name)
-        `)
-        .eq('club_id', clubId)
-        .order('meeting_date', { ascending: false });
-
-      if (data) {
-        setMeetings(data as unknown as Meeting[]);
+      const { data } = await getMeetings(clubId);
+      if (data.meetings) {
+        setMeetings(data.meetings);
       }
     } finally {
       setLoading(false);

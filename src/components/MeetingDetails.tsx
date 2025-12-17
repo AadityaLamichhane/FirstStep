@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { supabase } from '../lib/supabase';
+import { getMeetingDetails, getClubMembers, updateAgenda } from '../lib/api';
 import { ArrowLeft, Calendar, Clock, User, Edit2, Save, X } from 'lucide-react';
 
 interface Meeting {
@@ -9,6 +9,7 @@ interface Meeting {
   meeting_date: string;
   start_time: string;
   status: string;
+  club_id: string;
   tmod: {
     id: string;
     name: string;
@@ -51,48 +52,14 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
   const loadMeetingDetails = async () => {
     setLoading(true);
     try {
-      const { data: meetingData } = await supabase
-        .from('meetings')
-        .select(`
-          id,
-          meeting_number,
-          theme,
-          meeting_date,
-          start_time,
-          status,
-          club_id,
-          tmod:tmod_id (id, name)
-        `)
-        .eq('id', meetingId)
-        .single();
+      const { data: meetingData } = await getMeetingDetails(meetingId);
+      if (meetingData.meeting) {
+        setMeeting(meetingData.meeting);
+        setAgendaItems(meetingData.meeting.agenda_items || []);
 
-      if (meetingData) {
-        setMeeting(meetingData as unknown as Meeting);
-
-        const { data: agendaData } = await supabase
-          .from('agenda_items')
-          .select(`
-            id,
-            sequence,
-            role,
-            allocated_time,
-            assigned_member:assigned_to (id, name)
-          `)
-          .eq('meeting_id', meetingId)
-          .order('sequence');
-
-        if (agendaData) {
-          setAgendaItems(agendaData as unknown as AgendaItem[]);
-        }
-
-        const { data: membersData } = await supabase
-          .from('club_members')
-          .select('id, name')
-          .eq('club_id', (meetingData as any).club_id)
-          .order('name');
-
-        if (membersData) {
-          setMembers(membersData);
+        const { data: membersData } = await getClubMembers(meetingData.meeting.club_id);
+        if (membersData.members) {
+          setMembers(membersData.members);
         }
       }
     } finally {
@@ -103,17 +70,13 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
   const handleSave = async () => {
     setSaving(true);
     try {
-      for (const item of agendaItems) {
-        await supabase
-          .from('agenda_items')
-          .update({
-            role: item.role,
-            allocated_time: item.allocated_time,
-            assigned_to: item.assigned_member?.id || null,
-          })
-          .eq('id', item.id);
-      }
-
+      const updates = agendaItems.map(item => ({
+        id: item.id,
+        role: item.role,
+        allocated_time: item.allocated_time,
+        assigned_to: item.assigned_member?.id || null,
+      }));
+      await updateAgenda(meetingId, updates);
       setEditMode(false);
       await loadMeetingDetails();
     } finally {

@@ -1,10 +1,9 @@
 import { useState, useEffect } from 'react';
-import { supabase } from '../lib/supabase';
-import { useAuth } from '../contexts/AuthContext';
+import { getClubMembers, createMeeting } from '../lib/api';
 import { ArrowLeft, Sparkles } from 'lucide-react';
 
 interface Club {
-  id: string;
+  id: string | number;
   name: string;
 }
 
@@ -44,7 +43,6 @@ export function CreateMeeting({ club, onBack, onComplete }: CreateMeetingProps) 
   const [members, setMembers] = useState<ClubMember[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const { user } = useAuth();
 
   const [meetingData, setMeetingData] = useState({
     meeting_number: 1,
@@ -64,35 +62,12 @@ export function CreateMeeting({ club, onBack, onComplete }: CreateMeetingProps) 
 
   useEffect(() => {
     loadMembers();
-    loadNextMeetingNumber();
   }, []);
 
   const loadMembers = async () => {
-    const { data } = await supabase
-      .from('club_members')
-      .select('id, name')
-      .eq('club_id', club.id)
-      .order('name');
-
-    if (data) {
-      setMembers(data);
-    }
-  };
-
-  const loadNextMeetingNumber = async () => {
-    const { data } = await supabase
-      .from('meetings')
-      .select('meeting_number')
-      .eq('club_id', club.id)
-      .order('meeting_number', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    if (data) {
-      setMeetingData((prev) => ({
-        ...prev,
-        meeting_number: data.meeting_number + 1,
-      }));
+    const { data } = await getClubMembers(club.id);
+    if (data.members) {
+      setMembers(data.members);
     }
   };
 
@@ -102,34 +77,10 @@ export function CreateMeeting({ club, onBack, onComplete }: CreateMeetingProps) 
     setLoading(true);
 
     try {
-      const { data: meeting, error: meetingError } = await supabase
-        .from('meetings')
-        .insert({
-          club_id: club.id,
-          ...meetingData,
-          tmod_id: meetingData.tmod_id || null,
-          created_by: user?.id,
-          status: 'draft',
-        })
-        .select()
-        .single();
-
-      if (meetingError) throw meetingError;
-
-      const agendaInserts = agendaItems.map((item) => ({
-        meeting_id: meeting.id,
-        sequence: item.sequence,
-        role: item.role,
-        assigned_to: item.assigned_to || null,
-        allocated_time: item.allocated_time,
-      }));
-
-      const { error: agendaError } = await supabase
-        .from('agenda_items')
-        .insert(agendaInserts);
-
-      if (agendaError) throw agendaError;
-
+      await createMeeting(club.id, {
+        ...meetingData,
+        agenda_items: agendaItems,
+      });
       onComplete();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create meeting');
