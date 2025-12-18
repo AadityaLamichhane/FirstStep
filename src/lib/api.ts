@@ -32,8 +32,9 @@ export const changePin = async (userId: string, oldPin: string, newPin: string) 
 };
 
 // --- Clubs ---
-export const getClubs = async () => {
-	const response = await api.get('/club');
+export const getClubs = async (userId?: string) => {
+	const response = userId ? await api.get(`/club?created_by=${userId}`) : await api.get('/club');
+	console.log('This is the club returned in the  component');
 	return response.data;
 };
 
@@ -53,11 +54,16 @@ export const joinClub = async (club_number: string) => {
 };
 
 // --- Meetings ---
-export const getMeetings = async (clubId: string) => {
-	const response = await api.get(`/club/${clubId}/meetings`);
+export const getMeetings = async () => {
+	const response = await api.get(`/member/meetings`);
+	console.log("meeting of the data is", response);
 	return response.data;
 };
-
+export const getMyMeetings = async (memberId: string) => {
+	const response = await api.get(`/member/meeting?member_id?=${memberId}`);
+	console.log("meeting of the data is", response);
+	return response.data;
+}
 export const createMeeting = async (clubId: string, meetingData: {
 	meeting_number?: number;
 	theme: string;

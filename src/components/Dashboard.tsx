@@ -4,7 +4,6 @@ import { useAuth } from '../contexts/AuthContext';
 import { MeetingList } from './MeetingList';
 import { CreateMeeting } from './CreateMeeting';
 import { LogOut, Plus, Building2, UserPlus, AlertCircle, X } from 'lucide-react';
-
 interface Club {
 	id: string | number;
 	name: string;
@@ -13,7 +12,6 @@ interface Club {
 	division: string;
 	area: string;
 }
-
 export function Dashboard() {
 	const [myClubs, setMyClubs] = useState<Club[]>([]);
 	const [availableClubs, setAvailableClubs] = useState<Club[]>([]);
@@ -26,7 +24,6 @@ export function Dashboard() {
 	const [creatingClub, setCreatingClub] = useState(false);
 	const [error, setError] = useState('');
 	const { signOut, user } = useAuth();
-
 	// Club creation form
 	const [clubForm, setClubForm] = useState({
 		name: '',
@@ -45,13 +42,12 @@ export function Dashboard() {
 
 	const loadClubs = async () => {
 		try {
-			const response = await getClubs();
+			const response = await getClubs(JSON.stringify(user?.id));
 			const allClubs = response.data?.clubs || response.data?.items || [];
-			
 			// TODO: Filter clubs - separate joined and available clubs
 			// For now, show all clubs as available to join
-			setMyClubs(allClubs.slice(0, 1)); // First club is "mine"
-			setAvailableClubs(allClubs);
+			setMyClubs(allClubs);
+			setAvailableClubs(response); // get all the clubs with the created information
 			setSelectedClub(allClubs[0] || null);
 		} finally {
 			setLoading(false);
@@ -161,11 +157,10 @@ export function Dashboard() {
 								<div
 									key={club.id}
 									onClick={() => setSelectedClub(club)}
-									className={`p-4 rounded-lg border-2 cursor-pointer transition-all ${
-										selectedClub?.id === club.id
-											? 'border-blue-600 bg-blue-50'
-											: 'border-gray-200 bg-white hover:border-blue-400'
-									}`}
+									className={`p-4 rounded-lg border-2 cursor-pointer transition-all ${selectedClub?.id === club.id
+										? 'border-blue-600 bg-blue-50'
+										: 'border-gray-200 bg-white hover:border-blue-400'
+										}`}
 								>
 									<h3 className="font-semibold text-gray-900">{club.name}</h3>
 									<p className="text-sm text-gray-600">#{club.club_number}</p>

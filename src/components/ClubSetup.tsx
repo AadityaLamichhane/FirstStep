@@ -1,16 +1,13 @@
 import { useState } from 'react';
 import { createClub, joinClub } from '../lib/api';
 import { Building2, Users } from 'lucide-react';
-
 interface ClubSetupProps {
 	onComplete: () => void;
 }
-
 export function ClubSetup({ onComplete }: ClubSetupProps) {
 	const [mode, setMode] = useState<'choose' | 'create' | 'join'>('choose');
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState('');
-
 	const [clubData, setClubData] = useState({
 		name: '',
 		club_number: '',
@@ -38,14 +35,13 @@ export function ClubSetup({ onComplete }: ClubSetupProps) {
 			setLoading(false);
 		}
 	};
-
 	const handleJoinClub = async (e: React.FormEvent) => {
 		e.preventDefault();
 		setError('');
 		setLoading(true);
-
 		try {
 			const response = await joinClub(joinClubNumber);
+			console.log(response);
 			if (response.success || response.data) {
 				// Joined successfully
 				onComplete();
@@ -60,7 +56,6 @@ export function ClubSetup({ onComplete }: ClubSetupProps) {
 			setLoading(false);
 		}
 	};
-
 	if (mode === 'choose') {
 		return (
 			<div className="min-h-screen bg-gradient-to-br from-blue-50 to-slate-100 flex items-center justify-center p-4">
@@ -83,7 +78,6 @@ export function ClubSetup({ onComplete }: ClubSetupProps) {
 								</p>
 							</div>
 						</button>
-
 						<button
 							onClick={() => setMode('join')}
 							className="p-6 border-2 border-gray-200 rounded-xl hover:border-blue-500 hover:bg-blue-50 transition-all group"
@@ -103,7 +97,6 @@ export function ClubSetup({ onComplete }: ClubSetupProps) {
 			</div>
 		);
 	}
-
 	if (mode === 'create') {
 		return (
 			<div className="min-h-screen bg-gradient-to-br from-blue-50 to-slate-100 flex items-center justify-center p-4">
@@ -114,9 +107,7 @@ export function ClubSetup({ onComplete }: ClubSetupProps) {
 					>
 						← Back
 					</button>
-
 					<h2 className="text-3xl font-bold text-gray-900 mb-6">Create Your Club</h2>
-
 					<form onSubmit={handleCreateClub} className="space-y-4">
 						<div className="grid md:grid-cols-2 gap-4">
 							<div>
@@ -142,7 +133,7 @@ export function ClubSetup({ onComplete }: ClubSetupProps) {
 									value={clubData.club_number}
 									onChange={(e) => setClubData({ ...clubData, club_number: e.target.value })}
 									className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-									placeholder="12345"
+									placeholder="eg(3)"
 								/>
 							</div>
 						</div>
@@ -157,23 +148,9 @@ export function ClubSetup({ onComplete }: ClubSetupProps) {
 									value={clubData.district}
 									onChange={(e) => setClubData({ ...clubData, district: e.target.value })}
 									className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-									placeholder="41"
+									placeholder="eg(kathmandu)"
 								/>
 							</div>
-
-							{/* <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Division
-                </label>
-                <input
-                  type="text"
-                  value={clubData.division}
-                  onChange={(e) => setClubData({ ...clubData, division: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="C"
-                />
-              </div> */}
-
 							<div>
 								<label className="block text-sm font-medium text-gray-700 mb-1">
 									Area
@@ -184,7 +161,7 @@ export function ClubSetup({ onComplete }: ClubSetupProps) {
 									value={clubData.area}
 									onChange={(e) => setClubData({ ...clubData, area: e.target.value })}
 									className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-									placeholder="5"
+									placeholder="eg (Bagbazaar)"
 								/>
 							</div>
 						</div>

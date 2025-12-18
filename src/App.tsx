@@ -9,15 +9,13 @@ function AppContent() {
 	const { user, loading } = useAuth();
 	const [hasClub, setHasClub] = useState<boolean | null>(null);
 	const [checkingClub, setCheckingClub] = useState(true);
-
 	useEffect(() => {
-		if (user) {
-			checkUserClub();
+		if (user) { // first club 
+			checkUserClub(); // check the authetication for the user 
 		} else {
-			setCheckingClub(false);
+			setCheckingClub(false); // check the club is there after there is the user in the check 
 		}
 	}, [user]);
-
 	const checkUserClub = async () => {
 		try {
 			const response = await getClubs();
@@ -27,7 +25,6 @@ function AppContent() {
 			setCheckingClub(false);
 		}
 	};
-
 	if (loading || checkingClub) {
 		return (
 			<div className="min-h-screen bg-gradient-to-br from-blue-50 to-slate-100 flex items-center justify-center">
@@ -35,18 +32,14 @@ function AppContent() {
 			</div>
 		);
 	}
-
-	if (!user) {
+	if (!user) { // Fallback case fot the authentication
 		return <Auth />;
 	}
-
 	if (!hasClub) {
 		return <ClubSetup onComplete={() => setHasClub(true)} />;
 	}
-
 	return <Dashboard />;
 }
-
 function App() {
 	return (
 		<AuthProvider>
@@ -54,5 +47,4 @@ function App() {
 		</AuthProvider>
 	);
 }
-
 export default App;
